@@ -82,7 +82,7 @@ EOF
 	;;
 	6)nmap_v
 	;;
-	7)salto
+	7)hop
 	;;
 	8)iplist
 	;;
@@ -104,7 +104,7 @@ EOF
 	;;
 	16)office
 	;;
-	17)c_carpeta
+	17)mkfolder
 	;;
 	18)wordo
 	;;

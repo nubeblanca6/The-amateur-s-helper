@@ -21,6 +21,7 @@ NC='\033[0m'
 #name and info about your wifi card
 function pci {
         sudo iw dev
+	sleep 15
 
 }
 
@@ -33,41 +34,53 @@ function net_name {
 	sleep 1
 	echo "."
 	echo -e "${GREEN}[OK]${NC} Your Net name is ${ss}\n"
-	iw dev | grep ssid
-
+	sudo /usr/sbin/iw dev | grep ssid
+	sleep 15
 	return 0
 }
 
 #list of all wifis in your range
 function showwifis {
 	echo "[INFO]Looking nearby wifis"
+	echo "."
+	sleep 2
+	echo "."
+	sleep 2
         sudo nmcli dev wifi list
-	sleep 5
+	sleep 15
 	echo "[OK]"
         return 0
 }
 
 #this function reescan the wifis near you
 function rescan {
-	echo "[INFO] Re-Scanning wifis nearby"
-        sudo nmcli dev wifi rescan ifname wlp4s0
-	echo "[OK] Wifis succesfully re-scaned; Please, enter number 1 again to list the wifis again with the new information searched"
-        return 0
+    echo -e "${GREEN}[INFO]${NC} Re-Scanning wifis nearby\n"
+
+    w=$(/usr/sbin/iw dev | awk '/Interface/ {print $2; exit}')
+
+    echo -e "${GREEN}${NC}[INFO] WiFi interface: $w \n"
+
+    sudo nmcli dev wifi rescan ifname "$w"
+
+    echo -e "${GREEN}[OK]${NC} Wifis successfully re-scanned \n"
+    sleep 10
+
+    return 0
 }
 
 #shows information about hard drives
 function hardrive {
         sudo df -l
-	sleep 5
+	sleep 10
         return 0
 }
 
 #uses traceroute to see the hops until the web you want
-function hop {
-        sudo traceroute "$1" 
+function hop { 
 	echo "Write down the web you want to know the hops : "
-        read -p "Web: " web 
-        hop "$web" 
+        read -p "Web: " web
+        sudo traceroute -T $web
+	sleep 15 
         return 0
 }
 
@@ -80,12 +93,13 @@ function resources {
 
 #install htop 
 function htop_i {
-        echo "[INFO] Updating repositories" | sleep 5
+        echo -e "${GREEN}[INFO]{NC} Updating repositories \n" | sleep 5
         sudo apt update
-        echo "[INFO] Installing Htop" |sleep 5
+        echo -e "${GREEN}[INFO]${NC} Installing Htop \n" |sleep 5
         sudo apt install htop
-        echo "[OK] Htop, advanced resources monitor installed."
-        echo "From now on the resources monitor option will be showed with Htop"
+        echo -e "${GREEN}[OK]${NC} Htop, advanced resources monitor installed."
+        echo -e "From now on the resources monitor option will be showed with Htop \n"
+	sleep 5
         return 0
 }
 
@@ -100,55 +114,62 @@ function colalog {
 #create a folder
 function mkfolder {
 	nombre=$9
-        read -r -p "Write the folder's name :" nombre
+	carpeta=$(pwd)
+        read -r -p "Write the folder's name : " nombre
         mkdir "$nombre"
-        echo "Folder $nombre created in : $(.) "
+        echo -e "${GREEN}Folder $nombre created in : $(carpeta) ${NC}\n "
+	sleep 5
         return 0
 }
 
 #install fastfetch to see the elements you have in your pc
 function fastf {
-	echo "[INFO] Updating repositories" | sleep 2
+	echo -e "${GREEN}[INFO]${NC} Updating repositories \n" | sleep 4
 	sudo apt update
 	sleep 3
-	echo "[OK] Updated"
-	echo "[INFO] Installing Fastfetch"
+	echo -e "${GREEN}[OK]${NC} Updated \n"
+	echo -e "${GREEN}[INFO]${NC} Installing Fastfetch \n"
 	sudo apt install fastfetch
 	sleep 5
-	echo "[OK] Fastfetch, the modern information tool for your pc components installed. Press 15 to show it."
+	echo -e "${GREEN}[OK] Fastfetch, the modern information tool for your pc components installed. Press 15 to use it. ${NC}\n"
+	sleep 7
 	return 0
 }
 
 #shows fastfetch
 function fastfv {
-	echo "[INFO] Scanning PC; Please wait..." 
+	echo -e "${GREEN}[INFO]${NC} Scanning PC; Please wait... \n" 
 	sleep 5
-	fastfetch
+	sleep 6 |fastfetch
+
 	return 0
 }
 
 
 #install nmap to monitoring your elements connected in the wifi
 function nmap_i {
-	echo "[INFO] Updating repositories"
+	echo -e "${GREEN}[INFO]${NC} Updating repositories \n"
 	sudo apt update
-	echo "[OK] Repositories updated"
-	echo "[INFO] Installing nmap"
+	echo -e "${GREEN}[OK]${NC} Repositories updated \n"
+	sleep 2
+	echo -e "${RED}[INFO] Installing nmap ${NC} \n"
 	sudo apt install nmap
-	echo "[OK] nmap installed. Now you can select the 6 option"
+	echo "${GREEN}[OK] nmap installed. Now you can select the 6th option${NC}\n"
+	sleep 4
 	return 0
 }
 
 #shows elements connected to your wifi
 function nmap_v {
-	echo "[INFO] This will collect all the elements connected to your wifi"
+	echo -e "${RED}[INFO]${NC} This will collect all the elements connected to your wifi \n"
 	ruta=$(ip route | grep -oE '[0-9]{1,3}.[0-9].{0,3}.[1-9]{1,2}.[0-9]{1}/[1-9]{1,2}')
 	echo "Looking for your ip route : $ruta"
 	sleep 2
-	echo "The ip route is $ruta"
-	echo "Start Scanning"
+	echo -e "${RED}The ip route is $ruta ${NC}\n"
+	echo -e "${RED}Start Scanning${NC}\n"
 	sudo nmap "$ruta" 
-	echo "[OK]"
+	echo -e "${GREEN}[OK]${NC}\n"
+	sleep 15
 	return 0
 }
 
@@ -168,6 +189,7 @@ function subnet {
 	sleep 2
 	subr="$(ip route | grep -oE '[0-9]{1,3}.[0-9].{0,3}.[1-9]{1,2}.[0-9]{1}/[1-9]{1,2}')"
         echo -e "Your subnet is : ${RED}$subr${NC}\n"
+	sleep 15
 	return 0
 }
 
@@ -196,12 +218,13 @@ function mkrenom {
 	echo -e "${RED} YOU MUST BE IN THE SAME FOLDER FROM THE FOLDER YOU WANT TO RENAME${NC}\n"
 	cr=$3
 	crc=$4
-	read -r -p "Write the name from the folder you want to change the name" cr
+	read -r -p "Write the name from the folder you want to change the name : " cr
 	
 	echo -e "The folder you want to change the name is ${RED}${cr}${NC}\n"
 	read -r -p "Write the new name for the folder : " crc
 	mv "$cr" "$crc"
 	echo -e "The folder ${RED}${cr}${NC}\n has changed his name to ${GREEN}${crc}${NC}\n"
+	sleep 10
 	return 0
 }
 
@@ -211,6 +234,7 @@ function folderlist {
 	echo -e "Folders will be coloured in ${BLUE}blue${NC}\n"
 	ls -lah
 	echo -e "${GREEN}[OK]${NC}\n"
+	sleep 15
 	return 0
 }
 
@@ -219,6 +243,7 @@ function office {
 	echo -e "${RED}[INFO]{NC}\n You are going to install LibreOffice the free office suite"
 	sudo apt install libreoffice
 	echo -e "${GREEN}[OK]{NC}\n Libre Office Installed"
+	sleep 6
 	return 0
 }
 
@@ -248,6 +273,7 @@ function softlink {
 	ln -s "$e_doc" "$e_enlace"
 	echo -e "${GREEN} The direct link to $e_enlace has been created.${NC}\n"
 	echo -e "You can access to it writing in the terminal the name you've chosen for it"
+	sleep 15
 	return 0
 }
 
@@ -261,6 +287,7 @@ function softlinkfolder {
 	ln -s "$ee_d" "$ee_enlace"
         echo -e "${GREEN} The direct access to $ee_enlace has been created.${NC}{\n}"
         echo -e "You can access to it writing in the terminal the name you've chosen for it"
+	sleep 15
         return 0
 }
 
@@ -272,7 +299,7 @@ function dpkglist {
 	echo "."
 	sleep 1
 	echo "."
-	dpkg -l
+	sleep 15|dpkg -l
 	return 0
 }
 
